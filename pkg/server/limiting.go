@@ -7,6 +7,7 @@ package server
 
 import (
 	"context"
+	"time"
 
 	"github.com/siderolabs/gen/value"
 	"google.golang.org/grpc"
@@ -16,12 +17,17 @@ import (
 	"github.com/siderolabs/discovery-service/internal/limiter"
 )
 
+const maxRateLimitWait = time.Minute
+
 func pause(ctx context.Context, limiter *limiter.IPRateLimiter) error {
 	iPAddr := PeerAddress(ctx)
 	if !value.IsZero(iPAddr) {
 		limit := limiter.Get(iPAddr)
 
-		err := limit.Wait(ctx)
+		waitCtx, cancel := context.WithTimeout(ctx, maxRateLimitWait)
+		defer cancel()
+
+		err := limit.Wait(waitCtx)
 		if err != nil {
 			return status.Error(codes.ResourceExhausted, "rate limit exceeds request timeout")
 		}

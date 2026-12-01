@@ -123,6 +123,8 @@ func newGRPCServer(
 		// connection is cheaper: crypto/tls does its own record buffering anyway.
 		grpc.ReadBufferSize(0),
 		grpc.WriteBufferSize(16 * 1024),
+		// Valid client requests stay under 5 KiB per pkg/limits, while outgoing List/Watch responses are unaffected.
+		grpc.MaxRecvMsgSize(64 << 10),
 	}
 
 	srv := server.NewClusterServerWithOptions(state, ctx.Done(), server.ClusterServerOptions{
@@ -225,6 +227,7 @@ func Run(ctx context.Context, options Options, logger *zap.Logger) error {
 
 	mainServer := &http.Server{
 		ReadHeaderTimeout: 10 * time.Second,
+		IdleTimeout:       time.Minute,
 		Handler:           siteMux,
 		Protocols:         &protocols,
 		ConnState:         protomux.HTTPConnState(connMetrics),
@@ -269,7 +272,9 @@ func Run(ctx context.Context, options Options, logger *zap.Logger) error {
 		}
 
 		landingServer := http.Server{
-			Handler: siteMux,
+			ReadHeaderTimeout: 10 * time.Second,
+			IdleTimeout:       time.Minute,
+			Handler:           siteMux,
 		}
 
 		eg.Go(func() error {
@@ -298,8 +303,10 @@ func Run(ctx context.Context, options Options, logger *zap.Logger) error {
 		metricsMux.Handle("/metrics", promhttp.HandlerFor(metricsGatherer, promhttp.HandlerOpts{}))
 
 		metricsServer := http.Server{
-			Addr:    options.MetricsAddr,
-			Handler: &metricsMux,
+			ReadHeaderTimeout: 10 * time.Second,
+			IdleTimeout:       2 * time.Minute,
+			Addr:              options.MetricsAddr,
+			Handler:           &metricsMux,
 		}
 
 		eg.Go(func() error {

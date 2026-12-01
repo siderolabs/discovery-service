@@ -13,7 +13,17 @@ import (
 	"go.uber.org/zap/zapcore"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/status"
+
+	"github.com/siderolabs/discovery-service/pkg/limits"
 )
+
+func truncateLogField(s string) string {
+	if len(s) <= limits.ClusterIDMax {
+		return s
+	}
+
+	return s[:limits.ClusterIDMax] + "..."
+}
 
 func extractFields(req any) []zapcore.Field {
 	var result []zapcore.Field
@@ -21,19 +31,19 @@ func extractFields(req any) []zapcore.Field {
 	if msg, ok := req.(interface {
 		GetClusterId() string
 	}); ok {
-		result = append(result, zap.String("cluster_id", msg.GetClusterId()))
+		result = append(result, zap.String("cluster_id", truncateLogField(msg.GetClusterId())))
 	}
 
 	if msg, ok := req.(interface {
 		GetAffiliateId() string
 	}); ok {
-		result = append(result, zap.String("affiliate_id", msg.GetAffiliateId()))
+		result = append(result, zap.String("affiliate_id", truncateLogField(msg.GetAffiliateId())))
 	}
 
 	if msg, ok := req.(interface {
 		GetClientVersion() string
 	}); ok {
-		result = append(result, zap.String("client_version", msg.GetClientVersion()))
+		result = append(result, zap.String("client_version", truncateLogField(msg.GetClientVersion())))
 	}
 
 	return result

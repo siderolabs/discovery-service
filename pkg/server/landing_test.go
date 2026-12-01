@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -19,6 +20,7 @@ import (
 
 	"github.com/siderolabs/discovery-service/internal/landing"
 	"github.com/siderolabs/discovery-service/internal/state"
+	"github.com/siderolabs/discovery-service/pkg/limits"
 )
 
 // TestInspectHandler tests the /inspect endpoint.
@@ -65,4 +67,51 @@ func TestInspectHanlder(t *testing.T) {
 	assert.Equal(t, 200, res.StatusCode)
 
 	t.Log(string(inspectPage))
+}
+
+func TestInspectHandlerReadOnlyAndBounded(t *testing.T) {
+	t.Parallel()
+
+	logger := zaptest.NewLogger(t)
+	stateInstance := state.NewState(logger)
+
+	ts := httptest.NewServer(landing.Handler(stateInstance, logger))
+	t.Cleanup(ts.Close)
+
+	oversizedID := strings.Repeat("x", limits.ClusterIDMax+1)
+
+	for _, tt := range []struct {
+		name     string
+		query    string
+		id       string
+		wantBody string
+		wantCode int
+	}{
+		{name: "empty clusterID", query: "", id: "", wantCode: http.StatusOK},
+		{name: "missing cluster", query: "?clusterID=missing", id: "missing", wantBody: "No Affiliate data found", wantCode: http.StatusOK},
+		{name: "oversized clusterID", query: "?clusterID=" + oversizedID, id: oversizedID, wantCode: http.StatusBadRequest},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, ts.URL+"/inspect"+tt.query, nil)
+			require.NoError(t, err)
+
+			res, err := http.DefaultClient.Do(req)
+			require.NoError(t, err)
+
+			body, err := io.ReadAll(res.Body)
+			require.NoError(t, err)
+			require.NoError(t, res.Body.Close())
+
+			assert.Equal(t, tt.wantCode, res.StatusCode)
+
+			if tt.wantBody != "" {
+				assert.Contains(t, string(body), tt.wantBody)
+			}
+
+			_, ok := stateInstance.LookupCluster(tt.id)
+			assert.False(t, ok)
+		})
+	}
 }

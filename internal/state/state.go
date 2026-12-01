@@ -69,6 +69,11 @@ func NewState(logger *zap.Logger) *State {
 	}
 }
 
+// LookupCluster returns cluster by ID without creating it.
+func (state *State) LookupCluster(id string) (*Cluster, bool) {
+	return state.clusters.Load(id)
+}
+
 // GetCluster returns cluster by ID, creating it if needed.
 func (state *State) GetCluster(id string) *Cluster {
 	if cluster, ok := state.clusters.Load(id); ok {

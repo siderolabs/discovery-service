@@ -17,6 +17,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/siderolabs/discovery-service/internal/state"
+	"github.com/siderolabs/discovery-service/pkg/limits"
 )
 
 //go:embed "html/index.html"
@@ -43,8 +44,17 @@ func InspectHandler(w http.ResponseWriter, req *http.Request, state *state.State
 	}
 
 	clusterData.ClusterID = formData.Get("clusterID")
-	fetchedCluster := state.GetCluster(clusterData.ClusterID)
-	clusterData.Affiliates = fetchedCluster.List()
+	if len(clusterData.ClusterID) > limits.ClusterIDMax {
+		http.Error(w, "cluster ID exceeds maximum length", http.StatusBadRequest)
+
+		return nil
+	}
+
+	if clusterData.ClusterID != "" {
+		if fetchedCluster, ok := state.LookupCluster(clusterData.ClusterID); ok {
+			clusterData.Affiliates = fetchedCluster.List()
+		}
+	}
 
 	return inspectPage.Execute(w, clusterData)
 }

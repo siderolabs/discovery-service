@@ -152,7 +152,9 @@ func (srv *ClusterServer) AffiliateDelete(_ context.Context, req *pb.AffiliateDe
 		return nil, err
 	}
 
-	srv.state.GetCluster(req.ClusterId).DeleteAffiliate(req.AffiliateId)
+	if cluster, ok := srv.state.LookupCluster(req.ClusterId); ok {
+		cluster.DeleteAffiliate(req.AffiliateId)
+	}
 
 	return &pb.AffiliateDeleteResponse{}, nil
 }
@@ -163,7 +165,12 @@ func (srv *ClusterServer) List(_ context.Context, req *pb.ListRequest) (*pb.List
 		return nil, err
 	}
 
-	affiliates := srv.state.GetCluster(req.ClusterId).List()
+	cluster, ok := srv.state.LookupCluster(req.ClusterId)
+	if !ok {
+		return &pb.ListResponse{}, nil
+	}
+
+	affiliates := cluster.List()
 	resp := &pb.ListResponse{
 		Affiliates: make([]*pb.Affiliate, 0, len(affiliates)),
 	}

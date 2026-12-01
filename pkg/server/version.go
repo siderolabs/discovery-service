@@ -19,12 +19,16 @@ func parseVersion(v string) string {
 	}
 
 	p1 := strings.IndexByte(ver, '.')
-	if p1 == -1 || p1 > 3 {
+	if p1 != 2 || !isASCIIDigits(ver[1:p1]) {
 		return unknownVersion
 	}
 
 	p2 := strings.IndexByte(ver[p1+1:], '.')
-	if p2 == -1 || p2 > 3 {
+	if p2 < 1 || p2 > 2 || !isASCIIDigits(ver[p1+1:p1+1+p2]) {
+		return unknownVersion
+	}
+
+	if !isASCIIDigits(ver[p1+p2+2:]) {
 		return unknownVersion
 	}
 
@@ -33,4 +37,18 @@ func parseVersion(v string) string {
 	}
 
 	return ver[:p1+p2+1]
+}
+
+func isASCIIDigits(s string) bool {
+	if s == "" || (len(s) > 1 && s[0] == '0') {
+		return false
+	}
+
+	for i := range len(s) {
+		if s[i] < '0' || s[i] > '9' {
+			return false
+		}
+	}
+
+	return true
 }
