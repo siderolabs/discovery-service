@@ -1,3 +1,40 @@
+## [discovery-service 1.1.4](https://github.com/siderolabs/discovery-service/releases/tag/v1.1.4) (2026-12-01)
+
+Welcome to the v1.1.4 release of discovery-service!
+
+
+
+Please try out the release binaries and report any issues at
+https://github.com/siderolabs/discovery-service/issues.
+
+### Contributors
+
+* Andrey Smirnov
+* Fritz Schaal
+* Utku Ozdemir
+
+### Changes
+<details><summary>3 commits</summary>
+<p>
+
+* [`b85995c`](https://github.com/siderolabs/discovery-service/commit/b85995cbad15bdf6da2db5bc5ad2faa8e614e49f) fix: bound version labels, rate-limit wait, receive size, and /inspect
+* [`99c2b83`](https://github.com/siderolabs/discovery-service/commit/99c2b8375579b24c73909be679a31ae549723ee0) chore: rekres and bump deps
+* [`9334074`](https://github.com/siderolabs/discovery-service/commit/9334074a53e38b97335cfc753712745d41adbb43) fix(landing): replace dead KubeSpan links
+</p>
+</details>
+
+### Dependency Changes
+
+* **github.com/grpc-ecosystem/go-grpc-middleware/providers/prometheus**  v1.1.0 -> v1.1.1
+* **github.com/prometheus/client_golang**                                v1.24.1 -> v1.25.0
+* **github.com/siderolabs/crypto**                                       v0.6.5 -> v0.6.6
+* **github.com/siderolabs/gen**                                          v0.8.7 -> v0.8.8
+* **golang.org/x/net**                                                   v0.59.0 -> v0.63.0
+* **golang.org/x/sync**                                                  v0.23.0 -> v0.25.0
+* **google.golang.org/grpc**                                             v1.83.2 -> v1.85.0
+
+Previous release can be found at [v1.1.3](https://github.com/siderolabs/discovery-service/releases/tag/v1.1.3)
+
 ## [discovery-service 1.1.3](https://github.com/siderolabs/discovery-service/releases/tag/v1.1.3) (2026-10-05)
 
 Welcome to the v1.1.3 release of discovery-service!
