@@ -258,8 +258,8 @@ func TestClusterSubscriptions(t *testing.T) {
 	// live subscribers should have no error
 	for i := range liveSubscribers {
 		select {
-		case <-liveSubscribers[i].ErrCh():
-			assert.Fail(t, "error is not expected")
+		case err := <-liveSubscribers[i].ErrCh():
+			assert.Fail(t, "error is not expected", "got: %v", err)
 		default:
 		}
 	}
