@@ -1,3 +1,35 @@
+## [discovery-service 1.1.5](https://github.com/siderolabs/discovery-service/releases/tag/v1.1.5) (2026-12-15)
+
+Welcome to the v1.1.5 release of discovery-service!
+
+
+
+Please try out the release binaries and report any issues at
+https://github.com/siderolabs/discovery-service/issues.
+
+### Contributors
+
+* Mateusz Urbanek
+
+### Changes
+<details><summary>2 commits</summary>
+<p>
+
+* [`35e0e45`](https://github.com/siderolabs/discovery-service/commit/35e0e45d780ebb01a6c2c16e97b551f6c3ee953f) test: guard the cost of a Watch session
+* [`358b114`](https://github.com/siderolabs/discovery-service/commit/358b114429bbcc06351a98fc4d2513af6ea6df59) chore: rekres, bump dependencies
+</p>
+</details>
+
+### Dependency Changes
+
+* **github.com/siderolabs/crypto**            v0.6.6 -> v0.7.1
+* **github.com/siderolabs/discovery-api**     v0.1.8 -> v0.2.1
+* **github.com/siderolabs/discovery-client**  v0.1.15 -> v0.1.16
+* **golang.org/x/net**                        v0.63.0 -> v0.65.0
+* **google.golang.org/grpc**                  v1.85.0 -> v1.86.0
+
+Previous release can be found at [v1.1.4](https://github.com/siderolabs/discovery-service/releases/tag/v1.1.4)
+
 ## [discovery-service 1.1.4](https://github.com/siderolabs/discovery-service/releases/tag/v1.1.4) (2026-12-01)
 
 Welcome to the v1.1.4 release of discovery-service!
