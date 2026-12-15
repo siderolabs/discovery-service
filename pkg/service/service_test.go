@@ -32,7 +32,7 @@ import (
 )
 
 // freePort grabs a port and releases it, so that the service can bind it.
-func freePort(t *testing.T) string {
+func freePort(t testing.TB) string {
 	t.Helper()
 
 	lis, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")

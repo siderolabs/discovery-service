@@ -25,7 +25,7 @@ import (
 )
 
 // Generate returns a self-signed certificate valid for the loopback addresses.
-func Generate(t *testing.T) tls.Certificate {
+func Generate(t testing.TB) tls.Certificate {
 	t.Helper()
 
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
@@ -50,7 +50,7 @@ func Generate(t *testing.T) tls.Certificate {
 
 // WriteFiles writes a self-signed certificate and its key as PEM files into a temporary
 // directory and returns the file paths.
-func WriteFiles(t *testing.T) (certPath, keyPath string) {
+func WriteFiles(t testing.TB) (certPath, keyPath string) {
 	t.Helper()
 
 	cert := Generate(t)
