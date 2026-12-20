@@ -6,7 +6,7 @@ require (
 	github.com/grpc-ecosystem/go-grpc-middleware/providers/prometheus v1.1.1
 	github.com/grpc-ecosystem/go-grpc-middleware/v2 v2.3.4
 	github.com/jonboulle/clockwork v0.5.0
-	github.com/planetscale/vtprotobuf v0.6.1-0.20260702190614-8ae5a48058df
+	github.com/planetscale/vtprotobuf v0.6.1-0.20261215233036-fc08dde83975
 	github.com/prometheus/client_golang v1.25.0
 	github.com/siderolabs/crypto v0.7.1
 	github.com/siderolabs/discovery-api v0.2.1
